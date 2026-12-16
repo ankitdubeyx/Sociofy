@@ -62,7 +62,7 @@ export function Footer() {
         <VStack gap={8} paddingInline={5}>
           <Grid columns={{ minWidth: 210, max: 4 }} gap={8}>
             <VStack gap={4}>
-              <Link href="#home" label="Sociofy home">
+              <Link href={resolveHref("#home")} label="Sociofy home">
                 <BrandLogo showFullBadge />
               </Link>
               <Text type="supporting" color="secondary" textWrap="pretty">
