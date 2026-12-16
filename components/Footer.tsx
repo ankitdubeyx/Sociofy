@@ -37,7 +37,27 @@ export function Footer() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        code?: string;
+        message?: string;
+        error?: string;
+      };
+
+      if (data.code === "NEWSLETTER_NOT_CONFIGURED") {
+        const subject = encodeURIComponent("Sociofy Newsletter Signup");
+        const body = encodeURIComponent(
+          `Hi Sociofy,\n\nPlease add ${email.trim()} to your marketing newsletter list.`
+        );
+        window.location.href = `mailto:${siteConfig.contact.email}?subject=${subject}&body=${body}`;
+        setStatus("success");
+        setMessage(
+          `Opening your email app to subscribe via ${siteConfig.contact.email}.`
+        );
+        setEmail("");
+        return;
+      }
+
       if (!res.ok || !data.ok) {
         setStatus("error");
         setMessage(data.error || "Unable to subscribe right now.");

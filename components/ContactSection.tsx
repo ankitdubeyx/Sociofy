@@ -43,6 +43,7 @@ export function ContactSection() {
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
+  const [openedMailFallback, setOpenedMailFallback] = useState(false);
 
   useEffect(() => {
     setForm((prev) =>
@@ -54,6 +55,7 @@ export function ContactSection() {
     e.preventDefault();
     setStatus("submitting");
     setFeedback("");
+    setOpenedMailFallback(false);
 
     try {
       const res = await fetch("/api/contact", {
@@ -61,7 +63,22 @@ export function ContactSection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        code?: string;
+        message?: string;
+        error?: string;
+      };
+
+      if (data.code === "EMAIL_NOT_CONFIGURED") {
+        window.location.href = mailtoFallback;
+        setOpenedMailFallback(true);
+        setStatus("success");
+        setFeedback(
+          `Opening your email app to send your enquiry directly to ${siteConfig.contact.email}.`
+        );
+        return;
+      }
 
       if (!res.ok || !data.ok) {
         setStatus("error");
@@ -83,11 +100,14 @@ export function ContactSection() {
     }
   }
 
+  const mailSubject = `Enquiry: ${form.service}`;
+  const mailBody = `Name: ${form.name}\nPhone: ${form.phone}\nEmail: ${form.email}\n\n${form.message}`;
   const mailtoFallback = `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
-    `Enquiry: ${form.service}`
-  )}&body=${encodeURIComponent(
-    `Name: ${form.name}\nPhone: ${form.phone}\nEmail: ${form.email}\n\n${form.message}`
-  )}`;
+    mailSubject
+  )}&body=${encodeURIComponent(mailBody)}`;
+  const gmailWebFallback = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    siteConfig.contact.email
+  )}&su=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
 
   return (
     <section
@@ -252,7 +272,24 @@ export function ContactSection() {
                     onChange={(value) => setForm({ ...form, message: value })}
                   />
 
-                  {status === "success" && <Banner status="success" title={feedback} />}
+                  {status === "success" && (
+                    <Banner
+                      status="success"
+                      title={feedback}
+                      endContent={
+                        openedMailFallback ? (
+                          <Button
+                            label="Open Gmail Web"
+                            variant="secondary"
+                            size="sm"
+                            href={gmailWebFallback}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          />
+                        ) : undefined
+                      }
+                    />
+                  )}
 
                   {status === "error" && (
                     <Banner
