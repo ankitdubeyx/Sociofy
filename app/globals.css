@@ -1,0 +1,140 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "../themes/sociofy.css";
+@import "@astryxdesign/core/tailwind-theme.css";
+@import "tailwindcss/utilities.css" layer(utilities);
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--spacing-10, 40px);
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+dialog::backdrop {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@keyframes sociofy-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sociofy-marquee 32s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track,
+.marquee-wrapper:focus-within .marquee-track,
+.marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+.testimonial-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sociofy-marquee 28s linear infinite;
+}
+
+.marquee-wrapper:hover .testimonial-marquee-track,
+.marquee-wrapper:focus-within .testimonial-marquee-track,
+.testimonial-marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track,
+  .testimonial-marquee-track {
+    animation: none;
+  }
+}
+
+/* Clean typography for published rich-text blog articles */
+.sociofy-prose {
+  color: var(--color-text-secondary);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.sociofy-prose > * + * {
+  margin-top: 1.15em;
+}
+
+.sociofy-prose h2 {
+  color: var(--color-text-primary);
+  font-family: var(--font-bricolage), var(--font-jakarta), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.9em;
+}
+
+.sociofy-prose h3,
+.sociofy-prose h4 {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  margin-top: 1.5em;
+}
+
+.sociofy-prose strong,
+.sociofy-prose b {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.sociofy-prose ul,
+.sociofy-prose ol {
+  padding-left: 1.4rem;
+}
+
+.sociofy-prose ul {
+  list-style-type: disc;
+}
+
+.sociofy-prose ol {
+  list-style-type: decimal;
+}
+
+.sociofy-prose li + li {
+  margin-top: 0.45em;
+}
+
+.sociofy-prose blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  color: var(--color-text-primary);
+  font-style: italic;
+}
+
+.sociofy-prose a {
+  color: var(--color-text-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sociofy-prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: 2rem 0;
+}
