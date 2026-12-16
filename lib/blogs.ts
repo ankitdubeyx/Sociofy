@@ -105,6 +105,7 @@ const ALLOWED_TAGS = new Set([
   "blockquote",
   "hr",
   "a",
+  "img",
 ]);
 
 export function sanitizeBlogHtml(raw: string): string {
@@ -139,6 +140,21 @@ export function sanitizeBlogHtml(raw: string): string {
           : "";
       if (!safeHref) return `<a href="#">`;
       return `<a href="${safeHref.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">`;
+    }
+    if (tag === "img") {
+      const srcMatch = String(attrs).match(/src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      const altMatch = String(attrs).match(/alt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      const rawSrc = (srcMatch?.[1] || srcMatch?.[2] || srcMatch?.[3] || "").trim();
+      const rawAlt = (altMatch?.[1] || altMatch?.[2] || altMatch?.[3] || "").trim();
+      const safeSrc =
+        rawSrc.startsWith("https://") ||
+        rawSrc.startsWith("http://") ||
+        rawSrc.startsWith("/")
+          ? rawSrc
+          : "";
+      if (!safeSrc) return "";
+      const escapedAlt = rawAlt.replace(/"/g, "&quot;");
+      return `<img src="${safeSrc.replace(/"/g, "&quot;")}" alt="${escapedAlt}" loading="lazy" />`;
     }
     return `<${tag}>`;
   });

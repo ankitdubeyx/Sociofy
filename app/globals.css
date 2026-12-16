@@ -138,3 +138,12 @@ dialog::backdrop {
   border-top: 1px solid var(--color-border);
   margin: 2rem 0;
 }
+
+.sociofy-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+  margin: 1.5rem 0;
+}
