@@ -39,3 +39,30 @@ create policy "Public read blog images"
   on storage.objects
   for select
   using (bucket_id = 'blog-images');
+
+-- Private Contact Form enquiries & Footer newsletter subscribers (server-side only via service role)
+create table if not exists public.contact_enquiries (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  phone text not null,
+  service text not null,
+  message text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_contact_enquiries_created_at
+  on public.contact_enquiries (created_at desc);
+
+alter table public.contact_enquiries enable row level security;
+
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text unique not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_newsletter_subscribers_created_at
+  on public.newsletter_subscribers (created_at desc);
+
+alter table public.newsletter_subscribers enable row level security;

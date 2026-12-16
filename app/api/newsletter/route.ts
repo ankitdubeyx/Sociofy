@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { isLeadsStorageWritable, upsertNewsletterSubscriber } from "@/lib/leads";
 import { siteConfig } from "@/lib/siteConfig";
 
 export async function POST(request: NextRequest) {
@@ -19,8 +20,23 @@ export async function POST(request: NextRequest) {
     const smtpPass = process.env.SMTP_PASS;
     const smtpPort = Number(process.env.SMTP_PORT || "587");
     const toEmail = process.env.CONTACT_TO_EMAIL || siteConfig.contact.email;
+    const hasSmtp = Boolean(smtpHost && smtpUser && smtpPass);
 
-    if (!smtpHost || !smtpUser || !smtpPass) {
+    let savedToInbox = false;
+    if (isLeadsStorageWritable()) {
+      await upsertNewsletterSubscriber(email);
+      savedToInbox = true;
+    }
+
+    if (!hasSmtp) {
+      if (savedToInbox) {
+        return NextResponse.json({
+          ok: true,
+          savedToInbox: true,
+          message: "Subscribed! Look out for our next batch of marketing ideas.",
+        });
+      }
+
       return NextResponse.json(
         {
           ok: false,
@@ -38,16 +54,22 @@ export async function POST(request: NextRequest) {
       auth: { user: smtpUser, pass: smtpPass },
     });
 
-    await transporter.sendMail({
-      from: `"Sociofy Newsletter" <${smtpUser}>`,
-      to: toEmail,
-      subject: `New Newsletter Subscriber: ${email}`,
-      text: `Please add ${email} to the Sociofy marketing ideas list.`,
-    });
+    try {
+      await transporter.sendMail({
+        from: `"Sociofy Newsletter" <${smtpUser}>`,
+        to: toEmail,
+        subject: `New Newsletter Subscriber: ${email}`,
+        text: `Please add ${email} to the Sociofy marketing ideas list.`,
+      });
+    } catch (mailErr) {
+      console.error("[newsletter-api] smtp error:", mailErr);
+      if (!savedToInbox) throw mailErr;
+    }
 
     return NextResponse.json({
       ok: true,
-      message: "Subscribed. Look out for our next batch of marketing ideas.",
+      savedToInbox,
+      message: "Subscribed! Look out for our next batch of marketing ideas.",
     });
   } catch (err) {
     console.error("[newsletter-api] error:", err);

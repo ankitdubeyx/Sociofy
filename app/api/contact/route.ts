@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { createContactEnquiry, isLeadsStorageWritable } from "@/lib/leads";
 import { siteConfig } from "@/lib/siteConfig";
 
 interface ContactPayload {
@@ -49,9 +50,24 @@ export async function POST(request: NextRequest) {
     const smtpPass = process.env.SMTP_PASS;
     const smtpPort = Number(process.env.SMTP_PORT || "587");
     const toEmail = process.env.CONTACT_TO_EMAIL || siteConfig.contact.email;
+    const hasSmtp = Boolean(smtpHost && smtpUser && smtpPass);
 
-    if (!smtpHost || !smtpUser || !smtpPass) {
-      // Honest server response when SMTP credentials are not yet configured in .env.local
+    let savedToInbox = false;
+    if (isLeadsStorageWritable()) {
+      await createContactEnquiry({ name, email, phone, service, message });
+      savedToInbox = true;
+    }
+
+    if (!hasSmtp) {
+      if (savedToInbox) {
+        return NextResponse.json({
+          ok: true,
+          savedToInbox: true,
+          message:
+            "Thank you! Your enquiry has been received. Our team will get back to you within one business day.",
+        });
+      }
+
       return NextResponse.json(
         {
           ok: false,
@@ -72,21 +88,22 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    await transporter.sendMail({
-      from: `"Sociofy Website" <${smtpUser}>`,
-      to: toEmail,
-      replyTo: email,
-      subject: `New Sociofy Enquiry: ${service} — ${name}`,
-      text: [
-        `Name: ${name}`,
-        `Email: ${email}`,
-        `Phone: ${phone}`,
-        `Service: ${service}`,
-        "",
-        "Message:",
-        message,
-      ].join("\n"),
-      html: `
+    try {
+      await transporter.sendMail({
+        from: `"Sociofy Website" <${smtpUser}>`,
+        to: toEmail,
+        replyTo: email,
+        subject: `New Sociofy Enquiry: ${service} — ${name}`,
+        text: [
+          `Name: ${name}`,
+          `Email: ${email}`,
+          `Phone: ${phone}`,
+          `Service: ${service}`,
+          "",
+          "Message:",
+          message,
+        ].join("\n"),
+        html: `
         <div style="font-family: sans-serif; line-height: 1.6; color: #12271b;">
           <h2 style="color: #163b27;">New Enquiry from Sociofy.Online</h2>
           <p><strong>Name:</strong> ${escapeHtml(name)}</p>
@@ -97,10 +114,15 @@ export async function POST(request: NextRequest) {
           <p style="white-space: pre-wrap;">${escapeHtml(message)}</p>
         </div>
       `,
-    });
+      });
+    } catch (mailErr) {
+      console.error("[contact-api] smtp error:", mailErr);
+      if (!savedToInbox) throw mailErr;
+    }
 
     return NextResponse.json({
       ok: true,
+      savedToInbox,
       message: "Message sent. Our team will get back to you within one business day.",
     });
   } catch (err) {

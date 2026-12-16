@@ -24,13 +24,16 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, Layout, VStack } from "@astryxdesign/core/Layout";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { AdminLeadsPanel } from "@/components/AdminLeadsPanel";
 import { BrandLogo } from "@/components/BrandLogo";
 import { RichBlogEditor } from "@/components/RichBlogEditor";
 import { BLOG_CATEGORIES, type BlogPost, type BlogStatus } from "@/lib/blogTypes";
+import type { ContactEnquiry, NewsletterSubscriber } from "@/lib/leads";
 
 interface AuthStatusPayload {
   authenticated: boolean;
@@ -79,6 +82,10 @@ export function AdminBlogDashboard({
 
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(false);
+  const [enquiries, setEnquiries] = useState<ContactEnquiry[]>([]);
+  const [subscribers, setSubscribers] = useState<NewsletterSubscriber[]>([]);
+  const [loadingLeads, setLoadingLeads] = useState(false);
+  const [activeTab, setActiveTab] = useState<"blogs" | "leads">("blogs");
   const [draft, setDraft] = useState<EditorDraft>(EMPTY_DRAFT);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -104,11 +111,31 @@ export function AdminBlogDashboard({
     }
   }, []);
 
+  const loadAdminLeads = useCallback(async () => {
+    setLoadingLeads(true);
+    try {
+      const res = await fetch("/api/leads");
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        ok?: boolean;
+        enquiries?: ContactEnquiry[];
+        subscribers?: NewsletterSubscriber[];
+      };
+      if (data.ok) {
+        setEnquiries(Array.isArray(data.enquiries) ? data.enquiries : []);
+        setSubscribers(Array.isArray(data.subscribers) ? data.subscribers : []);
+      }
+    } finally {
+      setLoadingLeads(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (authStatus.authenticated) {
       loadAdminPosts();
+      loadAdminLeads();
     }
-  }, [authStatus.authenticated, loadAdminPosts]);
+  }, [authStatus.authenticated, loadAdminPosts, loadAdminLeads]);
 
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -147,10 +174,26 @@ export function AdminBlogDashboard({
     await fetch("/api/admin/auth", { method: "DELETE" });
     setAuthStatus((prev) => ({ ...prev, authenticated: false }));
     setPosts([]);
+    setEnquiries([]);
+    setSubscribers([]);
     setDraft(EMPTY_DRAFT);
   }
 
+  async function handleDeleteLead(type: "enquiry" | "subscriber", id: string) {
+    const res = await fetch(`/api/leads?type=${type}&id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      await loadAdminLeads();
+      setFeedback({
+        type: "success",
+        text: type === "enquiry" ? "Enquiry removed." : "Subscriber removed.",
+      });
+    }
+  }
+
   function startNewPost() {
+    setActiveTab("blogs");
     setDraft(EMPTY_DRAFT);
     setFeedback(null);
   }
@@ -432,7 +475,31 @@ export function AdminBlogDashboard({
             />
           )}
 
-          <Grid columns={{ minWidth: 320, max: 2 }} gap={6} align="start">
+          <HStack justify="between" vAlign="center" wrap="wrap" gap={3}>
+            <SegmentedControl
+              label="Dashboard view"
+              value={activeTab}
+              onChange={(val) => setActiveTab(val as "blogs" | "leads")}
+              size="md"
+            >
+              <SegmentedControlItem value="blogs" label={`Blogs (${posts.length})`} />
+              <SegmentedControlItem
+                value="leads"
+                label={`Enquiries & Subscribers (${enquiries.length + subscribers.length})`}
+              />
+            </SegmentedControl>
+          </HStack>
+
+          {activeTab === "leads" ? (
+            <AdminLeadsPanel
+              enquiries={enquiries}
+              subscribers={subscribers}
+              loading={loadingLeads}
+              onRefresh={loadAdminLeads}
+              onDelete={handleDeleteLead}
+            />
+          ) : (
+            <Grid columns={{ minWidth: 320, max: 2 }} gap={6} align="start">
             {/* Post Library */}
             <Card padding={5}>
               <VStack gap={4}>
@@ -686,6 +753,7 @@ export function AdminBlogDashboard({
               </VStack>
             </Card>
           </Grid>
+          )}
         </VStack>
       </Layout>
 
