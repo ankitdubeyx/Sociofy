@@ -66,7 +66,9 @@ export const siteConfig = {
     domain: "https://sociofy.online",
     themeColor: "#111214",
     logoPath: "/logo-mark.png",
-    fullLogoPath: "/logo.jpg",
+    logoDarkPath: "/logo-mark-dark.png",
+    fullLogoPath: "/logo-mark.png",
+    fullLogoDarkPath: "/logo-mark-dark.png",
     useSvgLogo: true,
   },
 

@@ -18,13 +18,11 @@ export function BrandLogo({ showFullBadge = false }: BrandLogoProps) {
     return (
       <HStack gap={3} vAlign="center">
         <Image
-          src={siteConfig.brand.fullLogoPath}
+          src={isDark ? siteConfig.brand.fullLogoDarkPath : siteConfig.brand.fullLogoPath}
           alt="Sociofy — Ideas, Content, Growth — A Digital Marketing Agency"
-          width={72}
+          width={40}
           height={72}
-          className={`h-[72px] w-[72px] object-contain ${
-            isDark ? "rounded-xl bg-white p-1" : ""
-          }`}
+          className="h-[72px] w-auto object-contain"
         />
         <VStack gap={0.5}>
           <Text type="large" weight="semibold" color="primary">
@@ -41,14 +39,12 @@ export function BrandLogo({ showFullBadge = false }: BrandLogoProps) {
   return (
     <HStack gap={2} vAlign="center">
       <Image
-        src={siteConfig.brand.logoPath}
+        src={isDark ? siteConfig.brand.logoDarkPath : siteConfig.brand.logoPath}
         alt="Sociofy logo"
-        width={26}
+        width={24}
         height={44}
         priority
-        className={`h-10 w-auto object-contain ${
-          isDark ? "rounded-lg bg-white px-1.5 py-0.5" : ""
-        }`}
+        className="h-11 w-auto object-contain"
       />
       <Text type="large" weight="semibold" color="primary">
         {siteConfig.brand.name}
