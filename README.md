@@ -23,7 +23,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```text
 app/
-  api/contact/route.ts      # Contact form POST handler (Nodemailer -> tobesocial7@gmail.com)
+  api/contact/route.ts      # Contact form POST handler (Nodemailer -> office.hellosociofyservices@gmail.com)
   api/newsletter/route.ts   # Newsletter signup POST handler
   globals.css               # OKLCH color tokens, typography rules, focus & marquee styles
   icon.svg                  # SVG favicon
@@ -62,7 +62,7 @@ public/
 ## 3. Editing Content & Swapping Images
 
 1. **Copy, services, contact info, social URLs, testimonials, stats**:
-   Edit `/lib/siteConfig.ts`. All phone (`+91 9155161614`), WhatsApp (`https://wa.me/919155161614`), email (`tobesocial7@gmail.com`), address, hours, services, and social links are centralized there.
+   Edit `/lib/siteConfig.ts`. All phone (`+91 9155161614`), WhatsApp (`https://wa.me/919155161614`), email (`office.hellosociofyservices@gmail.com`), address, hours, services, and social links are centralized there.
 2. **Logo**:
    Replace `/public/logo.svg` with your final vector logo, then set `brand.useSvgLogo: true` in `/lib/siteConfig.ts`.
 3. **Photos**:
@@ -124,5 +124,5 @@ npm run start
 - [ ] **Stats Counters**: Update the 3 placeholder numbers (`Brands Served`, `Posts Created`, `Campaigns Run`) in `/lib/siteConfig.ts` and set `isPlaceholder: false`.
 - [ ] **InstaFeeds**: Connect the Instagram Graph API or replace `/public/images/insta-1.png`–`insta-6.png` and their captions in `/lib/siteConfig.ts`.
 - [ ] **Testimonials**: Replace the 3 `[PLACEHOLDER]` reviews in `/lib/siteConfig.ts` with real client quotes, names, and companies (and set `isPlaceholder: false`).
-- [ ] **Form & Newsletter Email Credentials**: Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `CONTACT_TO_EMAIL` in `.env.local` (or Vercel/Netlify environment variables) so `/api/contact` and `/api/newsletter` deliver emails to `tobesocial7@gmail.com`.
+- [ ] **Form & Newsletter Email Credentials**: Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `CONTACT_TO_EMAIL` in `.env.local` (or Vercel/Netlify environment variables) so `/api/contact` and `/api/newsletter` deliver emails to `office.hellosociofyservices@gmail.com`.
 - [ ] **Offer Link**: Update `announcement.message` and `announcement.href` in `/lib/siteConfig.ts` whenever you run a new seasonal promotion.

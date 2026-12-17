@@ -79,8 +79,8 @@ export const siteConfig = {
     whatsappUrl: "https://wa.me/919155161614",
     whatsappPrefilledUrl:
       "https://wa.me/919155161614?text=Hi%20Sociofy%2C%20I%20would%20love%20to%20discuss%20growing%20my%20brand!",
-    email: "tobesocial7@gmail.com",
-    emailHref: "mailto:tobesocial7@gmail.com",
+    email: "office.hellosociofyservices@gmail.com",
+    emailHref: "mailto:office.hellosociofyservices@gmail.com",
     addressLines: ["Sociofy.Online", "Thana Chowk, NH-33, Ormanjhi, Jharkhand, India"],
     streetAddress: "Thana Chowk, NH-33, Ormanjhi",
     city: "Ormanjhi",
@@ -172,7 +172,7 @@ export const siteConfig = {
           "Social media marketing + Content Strategy + Performance marketing (Meta Ad’s) + Online reputation management + Influencer Marketing",
         iconName: "Share2",
         ctaLabel: "Find out more",
-        href: "mailto:tobesocial7@gmail.com?subject=Enquiry%3A%20Digital%20Growth%20Marketing",
+        href: "mailto:office.hellosociofyservices@gmail.com?subject=Enquiry%3A%20Digital%20Growth%20Marketing",
         actionType: "email",
       },
       {
@@ -182,7 +182,7 @@ export const siteConfig = {
           "Captivating visuals, killer copy, and videos that grab attention. We create content that makes people stop scrolling and start caring.",
         iconName: "Clapperboard",
         ctaLabel: "Find out more",
-        href: "mailto:tobesocial7@gmail.com?subject=Enquiry%3A%20Content%20Marketing",
+        href: "mailto:office.hellosociofyservices@gmail.com?subject=Enquiry%3A%20Content%20Marketing",
         actionType: "email",
       },
       {
@@ -192,7 +192,7 @@ export const siteConfig = {
           "From Facebook ads to Google campaigns, we help you reach the right audience at the right time — and track every click, view, and conversion.",
         iconName: "TrendingUp",
         ctaLabel: "Find out more",
-        href: "mailto:tobesocial7@gmail.com?subject=Enquiry%3A%20Performance%20Marketing",
+        href: "mailto:office.hellosociofyservices@gmail.com?subject=Enquiry%3A%20Performance%20Marketing",
         actionType: "email",
       },
       {
@@ -202,7 +202,7 @@ export const siteConfig = {
           "Because what's the point of a stunning website if no one sees it? We optimize for visibility, so your brand gets the attention it deserves.",
         iconName: "SearchCheck",
         ctaLabel: "Find out more",
-        href: "mailto:tobesocial7@gmail.com?subject=Enquiry%3A%20SEO%20%26%20Web%20Optimization",
+        href: "mailto:office.hellosociofyservices@gmail.com?subject=Enquiry%3A%20SEO%20%26%20Web%20Optimization",
         actionType: "email",
       },
       {
@@ -212,7 +212,7 @@ export const siteConfig = {
           "From nano to mega influencers, we find the right faces and voices to get your brand the buzz it deserves. We handle everything from outreach to content coordination.",
         iconName: "Users",
         ctaLabel: "Find out more",
-        href: "mailto:tobesocial7@gmail.com?subject=Enquiry%3A%20Influencer%20Marketing",
+        href: "mailto:office.hellosociofyservices@gmail.com?subject=Enquiry%3A%20Influencer%20Marketing",
         actionType: "email",
       },
       {
@@ -222,7 +222,7 @@ export const siteConfig = {
           "Let's build a brand that's unforgettable. We'll help you define your voice, vibe, and vision.",
         iconName: "Compass",
         ctaLabel: "Find out more",
-        href: "mailto:tobesocial7@gmail.com?subject=Enquiry%3A%20Brand%20Strategy%20%26%20Consulting",
+        href: "mailto:office.hellosociofyservices@gmail.com?subject=Enquiry%3A%20Brand%20Strategy%20%26%20Consulting",
         actionType: "email",
       },
       {
