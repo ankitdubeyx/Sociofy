@@ -89,9 +89,11 @@ export const siteConfig = {
     region: "Jharkhand",
     country: "India",
     hours: "09:00 am – 05:00 pm",
-    // Ormanjhi, Jharkhand coordinates & embed URL
+    // Ormanjhi, Jharkhand coordinates (23°28'57.3"N 85°28'41.5"E)
+    coordinatesLabel: "23°28'57.3\"N 85°28'41.5\"E",
+    mapUrl: "https://maps.google.com/?q=23.482583,85.478194",
     mapEmbedUrl:
-      "https://maps.google.com/maps?q=Thana%20Chowk%2C%20NH-33%2C%20Ormanjhi%2C%20Jharkhand%2C%20India&t=&z=15&ie=UTF8&iwloc=&output=embed",
+      "https://maps.google.com/maps?q=23.482583,85.478194&t=&z=16&ie=UTF8&iwloc=&output=embed",
   },
 
   socials: {
