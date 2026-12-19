@@ -176,9 +176,22 @@ export function Footer() {
 
           <Divider />
 
-          <Text type="supporting" color="secondary">
-            Copyright © {year} Sociofy.Online - All Rights Reserved.
-          </Text>
+          <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
+            <Text type="supporting" color="secondary">
+              Copyright © {year} Sociofy.Online - All Rights Reserved.
+            </Text>
+            <Text type="supporting" color="secondary">
+              Made with ❤️ by{" "}
+              <a
+                href="https://www.linkedin.com/in/ankittt/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--color-text-primary)] underline-offset-4 hover:underline"
+              >
+                Ankit
+              </a>
+            </Text>
+          </HStack>
         </VStack>
       </Layout>
     </footer>
