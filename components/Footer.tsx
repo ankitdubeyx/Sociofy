@@ -181,7 +181,7 @@ export function Footer() {
               Copyright © {year} Sociofy.Online - All Rights Reserved.
             </Text>
             <Text type="supporting" color="secondary">
-              Made with ❤️ by{" "}
+              Crafted with care by{" "}
               <a
                 href="https://www.linkedin.com/in/ankittt/"
                 target="_blank"
