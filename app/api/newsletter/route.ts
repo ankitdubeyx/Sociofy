@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { isLeadsStorageWritable, upsertNewsletterSubscriber } from "@/lib/leads";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import { siteConfig } from "@/lib/siteConfig";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as { email?: string };
+    const body = (await request.json()) as { email?: string; turnstileToken?: string };
     const email = body.email?.trim() || "";
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -13,6 +14,14 @@ export async function POST(request: NextRequest) {
         { ok: false, error: "Please enter a valid email address." },
         { status: 400 }
       );
+    }
+
+    const remoteIp =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("cf-connecting-ip");
+    const captchaCheck = await verifyTurnstileToken(body.turnstileToken, remoteIp);
+    if (!captchaCheck.ok) {
+      return NextResponse.json({ ok: false, error: captchaCheck.error }, { status: 400 });
     }
 
     const smtpHost = process.env.SMTP_HOST;

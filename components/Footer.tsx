@@ -14,6 +14,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Banner } from "@astryxdesign/core/Banner";
 import { siteConfig } from "@/lib/siteConfig";
 import { BrandLogo } from "@/components/BrandLogo";
+import { TurnstileWidget, isTurnstileEnabled } from "@/components/TurnstileWidget";
 
 export function Footer() {
   const pathname = usePathname();
@@ -23,11 +24,19 @@ export function Footer() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const year = new Date().getFullYear();
 
   async function handleSubscribe(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isTurnstileEnabled() && !turnstileToken) {
+      setStatus("error");
+      setMessage("Please complete the human verification check first.");
+      return;
+    }
+
     setStatus("submitting");
     setMessage("");
 
@@ -35,7 +44,7 @@ export function Footer() {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, turnstileToken }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -50,6 +59,8 @@ export function Footer() {
       setStatus("success");
       setMessage(data.message || "Subscribed.");
       setEmail("");
+      setTurnstileToken("");
+      setTurnstileResetKey((k) => k + 1);
     } catch {
       setStatus("error");
       setMessage("Network error. Please try again.");
@@ -151,6 +162,10 @@ export function Footer() {
                     placeholder="Enter your email"
                     value={email}
                     onChange={setEmail}
+                  />
+                  <TurnstileWidget
+                    onToken={setTurnstileToken}
+                    resetKey={turnstileResetKey}
                   />
                   <Button
                     label={

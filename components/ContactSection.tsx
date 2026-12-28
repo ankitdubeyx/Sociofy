@@ -17,6 +17,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Banner } from "@astryxdesign/core/Banner";
 import { siteConfig } from "@/lib/siteConfig";
 import { useSiteContext } from "@/components/AstryxProvider";
+import { TurnstileWidget, isTurnstileEnabled } from "@/components/TurnstileWidget";
 
 interface FormState {
   name: string;
@@ -43,6 +44,8 @@ export function ContactSection() {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [openedMailFallback, setOpenedMailFallback] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   useEffect(() => {
     setForm((prev) =>
@@ -52,6 +55,12 @@ export function ContactSection() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isTurnstileEnabled() && !turnstileToken) {
+      setStatus("error");
+      setFeedback("Please complete the human verification check before sending.");
+      return;
+    }
+
     setStatus("submitting");
     setFeedback("");
     setOpenedMailFallback(false);
@@ -60,7 +69,7 @@ export function ContactSection() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, turnstileToken }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -91,6 +100,8 @@ export function ContactSection() {
       setStatus("success");
       setFeedback(data.message || "Message sent! We will get back to you soon.");
       setForm(INITIAL_FORM);
+      setTurnstileToken("");
+      setTurnstileResetKey((k) => k + 1);
     } catch {
       setStatus("error");
       setFeedback(
@@ -319,16 +330,22 @@ export function ContactSection() {
                       )}
                     </VStack>
 
-                    <HStack>
-                      <Button
-                        label={status === "submitting" ? "Sending message…" : "Send Message"}
-                        type="submit"
-                        variant="primary"
-                        size="lg"
-                        isLoading={status === "submitting"}
-                        icon={<Icon icon={Send} size="sm" color="inherit" />}
+                    <VStack gap={3}>
+                      <TurnstileWidget
+                        onToken={setTurnstileToken}
+                        resetKey={turnstileResetKey}
                       />
-                    </HStack>
+                      <HStack>
+                        <Button
+                          label={status === "submitting" ? "Sending message…" : "Send Message"}
+                          type="submit"
+                          variant="primary"
+                          size="lg"
+                          isLoading={status === "submitting"}
+                          icon={<Icon icon={Send} size="sm" color="inherit" />}
+                        />
+                      </HStack>
+                    </VStack>
                   </VStack>
                 </form>
               </Card>

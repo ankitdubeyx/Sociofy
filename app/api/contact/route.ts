@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { createContactEnquiry, isLeadsStorageWritable } from "@/lib/leads";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import { siteConfig } from "@/lib/siteConfig";
 
 interface ContactPayload {
@@ -9,6 +10,7 @@ interface ContactPayload {
   phone: string;
   service: string;
   message: string;
+  turnstileToken?: string;
 }
 
 function validateContact(body: Partial<ContactPayload>): string | null {
@@ -37,6 +39,14 @@ export async function POST(request: NextRequest) {
 
     if (validationError) {
       return NextResponse.json({ ok: false, error: validationError }, { status: 400 });
+    }
+
+    const remoteIp =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("cf-connecting-ip");
+    const captchaCheck = await verifyTurnstileToken(body.turnstileToken, remoteIp);
+    if (!captchaCheck.ok) {
+      return NextResponse.json({ ok: false, error: captchaCheck.error }, { status: 400 });
     }
 
     const name = body.name!.trim();
